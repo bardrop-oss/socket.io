@@ -130,8 +130,7 @@ func TestShardedAdapter_NonClusterChannelLockKeepsExclusion(t *testing.T) {
 
 	var wg sync.WaitGroup
 	run := func(f func(string)) {
-		wg.Add(1)
-		go func() { defer wg.Done(); f(channel) }()
+		wg.Go(func() { f(channel) })
 	}
 
 	// create-room #1 holds the channel lock while it connects.

@@ -102,8 +102,8 @@ func TestShardedAdapter_ChannelLockKeepsExclusion(t *testing.T) {
 	f := &fakeValkey{started: make(chan struct{}, 16), release: make(chan struct{}, 16)}
 	go func() {
 		for {
-			conn, err := ln.Accept()
-			if err != nil {
+			conn, acceptErr := ln.Accept()
+			if acceptErr != nil {
 				return
 			}
 			go f.serve(conn)
@@ -138,8 +138,7 @@ func TestShardedAdapter_ChannelLockKeepsExclusion(t *testing.T) {
 
 	var wg sync.WaitGroup
 	run := func(fn func(string)) {
-		wg.Add(1)
-		go func() { defer wg.Done(); fn(channel) }()
+		wg.Go(func() { fn(channel) })
 	}
 
 	// Subscribe #1 holds the channel lock while it waits for the server.
